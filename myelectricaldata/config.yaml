@@ -1,0 +1,28 @@
+name: MyElectricalData
+version: "2.60.1"
+slug: myelectricaldata
+description: Client MyElectricalData V2 (données Linky Enedis) avec export vers Home Assistant
+url: https://github.com/netdrg/HA-MyElectricalData
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+backup: cold
+map:
+  - app_config:rw
+ports:
+  80/tcp: 8100
+ports_description:
+  80/tcp: Interface web de MyElectricalData
+webui: http://[HOST]:[PORT:80]
+options:
+  MED_CLIENT_ID: ""
+  MED_CLIENT_SECRET: ""
+  TZ: Europe/Paris
+schema:
+  MED_CLIENT_ID: str?
+  MED_CLIENT_SECRET: password?
+  TZ: str?
+  ALLOWED_HOSTS: str?

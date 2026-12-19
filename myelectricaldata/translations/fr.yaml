@@ -1,0 +1,15 @@
+configuration:
+  MED_CLIENT_ID:
+    name: Client ID MyElectricalData
+    description: Identifiant client créé sur https://www.v2.myelectricaldata.fr (Paramètres > API).
+  MED_CLIENT_SECRET:
+    name: Client secret MyElectricalData
+    description: Secret client associé à l'identifiant ci-dessus.
+  TZ:
+    name: Fuseau horaire
+    description: Par exemple Europe/Paris.
+  ALLOWED_HOSTS:
+    name: Hôtes autorisés (optionnel)
+    description: Noms d'hôte acceptés dans l'en-tête Host, séparés par des virgules. Vide = tous.
+network:
+  80/tcp: Interface web de MyElectricalData
