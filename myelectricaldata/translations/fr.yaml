@@ -12,8 +12,8 @@ configuration:
     name: Hôtes autorisés (optionnel)
     description: Noms d'hôte acceptés dans l'en-tête Host, séparés par des virgules. Vide = tous.
   RECUPERER_ANCIENNE_BASE:
-    name: Récupérer l'ancienne base (une seule fois)
-    description: Au prochain démarrage, copie l'ancienne base trouvée dans le dossier d'un autre add-on vers cet add-on (la base actuelle est sauvegardée), affiche les dossiers dans le journal, puis repasse sur off.
+    name: "Récupérer l'ancienne base / importer l'historique V1 (une seule fois)"
+    description: "Au prochain démarrage : si un cache.db (ancien client V1) est trouvé dans le dossier de config de l'add-on (par exemple dans un sous-dossier old), son historique est importé après la première synchronisation. Sinon, la base V2 d'un autre add-on est copiée (la base actuelle est sauvegardée). Le journal affiche les dossiers concernés, puis l'option repasse sur off."
   ANCIENNE_BASE_DOSSIER:
     name: Dossier de l'ancien add-on (optionnel)
     description: Nom du dossier, par exemple a1b2c3d4_enedisgateway2mqtt. Nécessaire seulement si plusieurs anciennes bases sont trouvées.

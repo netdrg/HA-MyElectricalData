@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.60.3.1
+
+- Import de l'historique V1 (`cache.db`) trouvé dans le dossier de config de l'add-on (par exemple `old/cache.db`), après la première synchronisation.
+- L'option de récupération se remet sur « off » une fois l'import terminé.
+
 ## 2.60.3
 
 - Mise à jour vers l'image client 2.60.3.

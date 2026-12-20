@@ -1,55 +1,81 @@
-# MyElectricalData
+# MyElectricalData (add-on Home Assistant)
 
-Client MyElectricalData V2 (mode client) : l'interface web et l'API tournent dans un seul conteneur,
-construit à partir de l'image `ghcr.io/myelectricaldata/myelectricaldata_new/client`.
+![Version](https://img.shields.io/badge/dynamic/yaml?label=Version&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fnetdrg%2FHA-MyElectricalData%2Fmain%2Fmyelectricaldata%2Fconfig.yaml)
+![Arch](https://img.shields.io/badge/dynamic/yaml?color=success&label=Arch&query=%24.arch&url=https%3A%2F%2Fraw.githubusercontent.com%2Fnetdrg%2FHA-MyElectricalData%2Fmain%2Fmyelectricaldata%2Fconfig.yaml)
 
-## Démarrage
+Version de l'image client MyElectricalData : **<!-- VERSION -->2.60.3<!-- /VERSION -->**
 
-1. Créez un compte sur <https://www.v2.myelectricaldata.fr>, donnez le consentement Enedis, puis
-   récupérez le client ID et le client secret (Paramètres > API).
-2. Renseignez `MED_CLIENT_ID` et `MED_CLIENT_SECRET` dans les options de l'add-on, puis démarrez-le.
-3. Ouvrez l'interface sur `http://<adresse de Home Assistant>:8100` (bouton « Ouvrir l'interface web »).
-   Le premier démarrage construit l'image, ce qui peut prendre quelques minutes.
-4. L'interface n'a pas de connexion : ajoutez votre PDL, puis configurez l'export MQTT ou
-   Home Assistant (le broker `core-mosquitto` et l'URL `http://homeassistant:8123` sont préremplis).
+## À propos
 
-> **Sécurité** : comme il n'y a pas de connexion, toute personne qui peut ouvrir le port `8100` peut lire le jeton Home Assistant et le mot de passe MQTT
-> enregistrés. N'utilisez cet accès que sur un réseau de confiance, ne le redirigez pas vers Internet, et retirez le numéro de port dans la
-> configuration réseau de l'add-on si vous n'en avez plus besoin.
+MyElectricalData V2 synchronise vos données Linky d'Enedis et peut les exporter vers Home Assistant, MQTT et VictoriaMetrics.
+Cet add-on fait tourner le client (interface web et API dans un seul conteneur) à partir de l'image
+`ghcr.io/myelectricaldata/myelectricaldata_new/client`. [Source de MyElectricalData V2](https://github.com/MyElectricalData/myelectricaldata_new)
 
-## Données
+Ce dépôt suit les nouvelles versions de MyElectricalData : une version, un commit, une release.
 
-- La base SQLite est `/config/myelectricaldata.db`, dans le dossier de config de l'add-on
-  (`addon_configs/<dépôt>_myelectricaldata`, visible avec Samba ou File editor). Elle est incluse dans les sauvegardes de l'add-on.
-- La clé secrète des sessions est générée au premier démarrage et gardée dans `/data`.
+## Installation
+
+1. Ajoutez ce dépôt à Home Assistant (Paramètres > Add-ons > Boutique > ⋮ > Dépôts), ou cliquez sur le bouton ci-dessous :
+   [![Ouvrir mon Home Assistant et ajouter ce dépôt.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnetdrg%2FHA-MyElectricalData)
+2. Installez l'add-on **MyElectricalData**.
+3. Renseignez `MED_CLIENT_ID` et `MED_CLIENT_SECRET` dans l'onglet Configuration, puis cliquez sur **Enregistrer**.
+4. Démarrez l'add-on. Le premier démarrage construit l'image, ce qui peut prendre quelques minutes.
+5. Vérifiez le journal, puis ouvrez l'interface avec **Ouvrir l'interface web** (port 8100).
+
+## Configuration
+
+Créez un compte sur le portail V2, donnez le consentement Enedis pour chaque compteur à synchroniser, puis copiez
+vos identifiants client V2 dans les options. [Portail MyElectricalData V2](https://www.v2.myelectricaldata.fr)
+
+| Option | Défaut | Description |
+|--------|--------|-------------|
+| `MED_CLIENT_ID` | vide | Identifiant client V2, donné par le portail |
+| `MED_CLIENT_SECRET` | vide | Secret client V2, donné par le portail |
+| `TZ` | `Europe/Paris` | Fuseau horaire de l'add-on |
+| `ALLOWED_HOSTS` | vide | Hôtes acceptés dans l'en-tête Host, séparés par des virgules (vide : tous) |
+| `RECUPERER_ANCIENNE_BASE` | `off` | Interrupteur à usage unique : importe l'historique V1 (`cache.db`) ou copie une base V2 au prochain démarrage (voir `DOCS.md`) |
+| `ANCIENNE_BASE_DOSSIER` | vide | Dossier de l'ancien add-on, seulement si plusieurs anciennes bases sont trouvées |
+
+Configurez les exports dans l'interface. Les formulaires sont préremplis pour l'add-on Mosquitto de Home Assistant
+(`core-mosquitto`, port `1883`) et pour `http://homeassistant:8123`. Pour l'export Home Assistant, utilisez l'URL de votre
+Home Assistant et un jeton d'accès longue durée créé dans votre profil utilisateur.
+
+## ⚠ Accès à l'interface et sécurité
+
+**L'interface n'a pas de connexion** : toute personne qui peut l'ouvrir peut lire le jeton Home Assistant et le mot de passe MQTT
+enregistrés, et utiliser l'API. Le port `8100` est ouvert par défaut sur votre réseau local, parce que cet add-on n'utilise pas
+l'accès par la barre latérale de Home Assistant. À faire :
+- ne l'utilisez que sur un réseau de confiance et ne le redirigez jamais vers Internet ;
+- si vous n'en avez plus besoin une fois les exports configurés, retirez le numéro de port dans la configuration réseau de l'add-on.
+
+## Données et sauvegardes
+
+- La base SQLite est `/config/myelectricaldata.db`, dans le dossier de config de l'add-on. Côté Home Assistant, ce dossier est
+  `addon_configs/<dépôt>_myelectricaldata` (Samba ou File editor). Il est inclus dans les sauvegardes de l'add-on.
+- La clé secrète des sessions est gardée dans `/data`.
+- Pour revenir en arrière, restaurez la sauvegarde de l'add-on. Les statistiques supprimées dans Home Assistant par un export
+  « Complet (réinitialise) » ne sont que dans une sauvegarde complète de Home Assistant.
+
+## Exports vers Home Assistant : à savoir
+
+- **Un seul export Home Assistant par compteur.** Si un autre client MyElectricalData V2 exporte le même compteur, n'activez l'export
+  que dans l'un des deux : les deux utilisent par défaut le préfixe de statistiques `myelectricaldata`.
+- **L'export « Complet (réinitialise) »** supprime **toutes** les statistiques sous son préfixe, y compris celles d'une ancienne version et
+  des compteurs absents de l'export. Pour les garder, choisissez un autre `statistic_id_prefix` avant le premier export, puis sélectionnez
+  les nouvelles statistiques dans le tableau de bord Énergie (pas les deux jeux à la fois : les périodes communes seraient additionnées).
 
 ## Récupérer l'ancienne base de données
 
-Les options d'un add-on n'ont pas de bouton : l'option **« Récupérer l'ancienne base (une seule fois) »** en tient lieu.
+- **Vous avez un `cache.db` de l'ancien client V1 :** copiez-le dans le dossier de config de l'add-on (par exemple dans un sous-dossier `old`),
+  activez `RECUPERER_ANCIENNE_BASE`, enregistrez et redémarrez. L'historique est importé en tâche de fond après la première synchronisation,
+  le bilan s'affiche dans le journal, puis l'option repasse sur `off`. Le fichier n'est jamais modifié.
+- **Vous avez une base V2 d'un autre add-on :** elle est copiée à la place de l'actuelle, qui est sauvegardée.
 
-1. Activez l'option, enregistrez, puis redémarrez l'add-on.
-2. Au démarrage, le script cherche `myelectricaldata*.db` dans les dossiers des autres add-ons (accès en lecture seule),
-   sauvegarde la base actuelle (`myelectricaldata.db.bak-<date>` dans le même dossier), puis copie l'ancienne à sa place.
-3. Le journal de l'add-on affiche les dossiers concernés, par exemple `addon_configs/xxxxxxxx_enedisgateway2mqtt` (ancien add-on) et
-   `addon_configs/xxxxxxxx_myelectricaldata` (celui-ci), avec le contenu du dossier. Ils sont visibles avec Samba ou File editor.
-4. L'option se remet sur « off » toute seule. Si ce n'est pas le cas, remettez-la vous-même.
+Détails dans `DOCS.md`.
 
-Si plusieurs anciennes bases sont trouvées, le journal les liste : indiquez alors le nom du dossier voulu dans
-`ANCIENNE_BASE_DOSSIER` et recommencez. L'ancienne base n'est jamais modifiée ni supprimée.
+## Mises à jour
 
-## Options
+Un workflow GitHub Actions vérifie toutes les 6 heures si une nouvelle version stable de l'image client est publiée. Il met alors à jour
+le `Dockerfile`, `config.yaml`, `CHANGELOG.md` et ce fichier, puis crée la release correspondante.
 
-| Option | Rôle |
-| --- | --- |
-| `MED_CLIENT_ID` | Identifiant client MyElectricalData |
-| `MED_CLIENT_SECRET` | Secret client MyElectricalData |
-| `TZ` | Fuseau horaire (défaut `Europe/Paris`) |
-| `ALLOWED_HOSTS` | Hôtes acceptés dans l'en-tête Host, séparés par des virgules (vide : tous) |
-| `RECUPERER_ANCIENNE_BASE` | Interrupteur à usage unique : récupère l'ancienne base au prochain démarrage |
-| `ANCIENNE_BASE_DOSSIER` | Dossier de l'ancien add-on, seulement si plusieurs bases sont trouvées |
-
-## Mise à jour de la version amont
-
-Modifiez `BUILD_UPSTREAM` dans le `Dockerfile` et `version` dans `config.yaml` (même numéro), puis
-mettez à jour l'add-on. Les numéros disponibles sont ceux des images publiées sur
-<https://github.com/MyElectricalData/myelectricaldata_new/pkgs/container/myelectricaldata_new%2Fclient>.
+[repository]: https://github.com/netdrg/HA-MyElectricalData

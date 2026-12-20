@@ -7,20 +7,49 @@ NEW=/config/myelectricaldata.db
 OWN="${HOSTNAME/-/_}"        # nom du dossier de CET add-on côté Home Assistant
 
 # Chemin tel que Home Assistant l'affiche (partage Samba / File editor), pas celui du conteneur
-hostpath() { echo "addon_configs${1#"$ROOT"}"; }
-
-# Dossier qui contient les configs de toutes les apps (selon la version de Home Assistant)
 ROOT=""
 for d in /app_configs /addon_configs; do
     if [ -d "$d" ]; then ROOT="$d"; break; fi
 done
+hostpath() {
+    case "$1" in
+        /config|/config/*) echo "addon_configs/$OWN${1#/config}" ;;
+        *) echo "addon_configs${1#"$ROOT"}" ;;
+    esac
+}
+
+echo "=== Récupération de l'ancienne base de données ==="
+echo "Dossier de cet add-on côté Home Assistant : $(hostpath /config)"
+
+# --- Cas 1 : base V1 (cache.db) -> import par l'importeur de MyElectricalData, après la 1re synchronisation ---
+mapfile -t v1_files < <({
+    find /config -maxdepth 3 -type f -name cache.db ! -path '/config/.import.*' 2>/dev/null
+    if [ -n "$ROOT" ]; then
+        find "$ROOT" -mindepth 2 -maxdepth 3 -type f -name cache.db ! -path "$ROOT/$OWN/*" 2>/dev/null
+    fi
+} | sort -u)
+
+if [ "${#v1_files[@]}" -gt 1 ]; then
+    echo "Plusieurs cache.db trouvés :" >&2
+    for f in "${v1_files[@]}"; do echo "  - $(hostpath "$f")" >&2; done
+    echo "Gardez un seul cache.db dans les dossiers des add-ons, puis relancez." >&2
+    exit 1
+fi
+if [ "${#v1_files[@]}" -eq 1 ]; then
+    echo "Base V1 trouvée : $(hostpath "${v1_files[0]}")  ($(du -h "${v1_files[0]}" | cut -f1))"
+    echo "C'est la base de l'ancien client (V1) : elle n'est pas copiée, son historique est importé dans la base V2."
+    echo "L'import démarre après la fin de la première synchronisation V2 (environ 5 minutes calmes), le bilan s'affichera dans ce journal."
+    echo "Elle n'est jamais modifiée, et aucune donnée V2 existante n'est écrasée."
+    printf '%s' "${v1_files[0]}" > /tmp/ha_v1_source
+    echo "=== Import V1 programmé ==="
+    exit 0
+fi
+
+# --- Cas 2 : base V2 (myelectricaldata*.db) d'un autre add-on -> copie ---
 if [ -z "$ROOT" ]; then
     echo "ERREUR : le dossier des configs des autres add-ons n'est pas monté dans ce conteneur." >&2
     exit 1
 fi
-
-echo "=== Récupération de l'ancienne base de données ==="
-echo "Dossier de cet add-on côté Home Assistant : $(hostpath "$ROOT/$OWN")"
 
 # Recherche de la base à récupérer
 if [ -n "${ANCIENNE_BASE_DOSSIER:-}" ]; then
@@ -97,6 +126,6 @@ os.replace(tmp, new)
 print(f"Base récupérée : {len(tables)} tables.")
 PY
 
-echo "Contenu de $(hostpath "$ROOT/$OWN") après récupération :"
+echo "Contenu de $(hostpath /config) après récupération :"
 ls -lh /config | sed 's/^/  /'
 echo "=== Récupération terminée ==="

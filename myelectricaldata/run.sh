@@ -30,28 +30,18 @@ mkdir -p /config
 export DATABASE_URL="sqlite+aiosqlite:////config/myelectricaldata.db"
 
 # Récupération de l'ancienne base (interrupteur à usage unique dans les options)
+rm -f /tmp/ha_v1_source
+V1_SOURCE=""
 if [ "${RECUPERER_ANCIENNE_BASE:-0}" = "1" ]; then
     /ha-migrate-old-db.sh || echo "La récupération a échoué (voir ci-dessus) : démarrage avec la base actuelle." >&2
 
-    # Remet l'interrupteur sur « off » via l'API du Supervisor (sans effet bloquant si indisponible)
-    python3 - "$OPTIONS" <<'PY' || echo "Remettez l'option « Récupérer l'ancienne base » sur off." >&2
-import json, os, sys, urllib.request
-options = json.load(open(sys.argv[1]))
-options["RECUPERER_ANCIENNE_BASE"] = False
-body = json.dumps({"options": options}).encode()
-token = os.environ.get("SUPERVISOR_TOKEN", "")
-last = None
-for base in ("addons", "apps"):
-    req = urllib.request.Request(f"http://supervisor/{base}/self/options", data=body, method="POST",
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    try:
-        urllib.request.urlopen(req, timeout=10).read()
-        print("Option « Récupérer l'ancienne base » remise sur off.")
-        sys.exit(0)
-    except Exception as exc:
-        last = exc
-sys.exit(f"Impossible de remettre l'option sur off : {last}")
-PY
+    if [ -s /tmp/ha_v1_source ]; then
+        # Base V1 (cache.db) : importée en tâche de fond après la 1re synchronisation ; l'option est remise sur off à la fin de l'import
+        V1_SOURCE="$(cat /tmp/ha_v1_source)"
+    else
+        # Copie d'une base V2 terminée : l'option est remise sur « off » (sans effet bloquant si l'API est indisponible)
+        python3 /ha-reset-option.py || echo "Remettez l'option « Récupérer l'ancienne base » sur off." >&2
+    fi
 fi
 
 # Clé secrète persistante (sessions conservées au redémarrage), gardée dans /data
@@ -68,6 +58,12 @@ export VITE_DEFAULT_HA_URL="${VITE_DEFAULT_HA_URL:-http://homeassistant:8123}"
 if [ -z "${MED_CLIENT_ID:-}" ] || [ -z "${MED_CLIENT_SECRET:-}" ]; then
     echo "ATTENTION : renseignez MED_CLIENT_ID et MED_CLIENT_SECRET dans les options de l'add-on." >&2
     echo "Identifiants à créer sur https://www.v2.myelectricaldata.fr (Paramètres > API)." >&2
+fi
+
+# Import de l'historique V1 en tâche de fond (il attend la fin de la première synchronisation)
+if [ -n "$V1_SOURCE" ]; then
+    PYTHON="$(command -v python || command -v python3)"
+    "$PYTHON" /ha-import-v1.py "$V1_SOURCE" &
 fi
 
 exec /entrypoint.sh
