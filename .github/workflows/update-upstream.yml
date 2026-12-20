@@ -26,3 +26,24 @@ jobs:
           git add -A
           git commit -m "Mise à jour vers MyElectricalData ${{ steps.upd.outputs.version }}"
           git push
+
+      # Tourne à chaque exécution : crée la release de la version actuelle si elle n'existe pas encore
+      - name: Créer la release si elle manque
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -n 's/^version: "\(.*\)"$/\1/p' myelectricaldata/config.yaml)"
+          if [ -z "$VERSION" ]; then
+            echo "Version introuvable dans config.yaml" >&2
+            exit 1
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "La release $VERSION existe déjà."
+            exit 0
+          fi
+          gh release create "$VERSION" \
+            --target "$(git rev-parse HEAD)" \
+            --title "MyElectricalData $VERSION" \
+            --notes "Add-on MyElectricalData basé sur l'image client $VERSION.
+
+          Code source de cette version côté MyElectricalData : https://github.com/MyElectricalData/myelectricaldata_new/tree/$VERSION"
