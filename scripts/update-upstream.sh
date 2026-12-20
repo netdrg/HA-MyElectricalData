@@ -1,47 +1,49 @@
-#!/bin/bash
-# Met à jour l'add-on quand une nouvelle version de l'image client MyElectricalData est publiée.
-# Variables optionnelles (tests) : LATEST_VERSION=x.y.z, SKIP_IMAGE_CHECK=1
-set -euo pipefail
-cd "$(dirname "$0")/.."
+name: Mise à jour depuis MyElectricalData
 
-ADDON=myelectricaldata
-UPSTREAM_REPO=https://github.com/MyElectricalData/myelectricaldata_new.git
-IMAGE=ghcr.io/myelectricaldata/myelectricaldata_new/client
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # toutes les 6 heures
+  workflow_dispatch:          # lancement manuel possible
 
-current="$(sed -n 's/^ARG BUILD_UPSTREAM="\(.*\)"$/\1/p' "$ADDON/Dockerfile")"
-[ -n "$current" ] || { echo "BUILD_UPSTREAM introuvable dans le Dockerfile" >&2; exit 1; }
+permissions:
+  contents: write
 
-# Dernière version stable (x.y.z) : les tags rc/beta sont ignorés
-latest="${LATEST_VERSION:-$(git ls-remote --tags --refs "$UPSTREAM_REPO" \
-    | sed 's#.*refs/tags/##; s#^v##' \
-    | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)}"
-[ -n "$latest" ] || { echo "Aucune version trouvée sur $UPSTREAM_REPO" >&2; exit 1; }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-echo "Version actuelle : $current - dernière version amont : $latest"
+      - name: Chercher une nouvelle version
+        id: upd
+        run: bash scripts/update-upstream.sh
 
-if [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$current" ]; then
-    echo "Déjà à jour."
-    exit 0
-fi
+      - name: Enregistrer la mise à jour
+        if: steps.upd.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Mise à jour vers MyElectricalData ${{ steps.upd.outputs.version }}"
+          git push
 
-# Ne pas publier une version dont l'image n'existe pas encore (nouvelle tentative au prochain passage)
-if [ "${SKIP_IMAGE_CHECK:-0}" != "1" ] && ! docker buildx imagetools inspect "$IMAGE:$latest" >/dev/null 2>&1; then
-    echo "L'image $IMAGE:$latest n'est pas encore publiée, on réessaiera plus tard."
-    exit 0
-fi
+      # Tourne à chaque exécution : crée la release de la version actuelle si elle n'existe pas encore
+      - name: Créer la release si elle manque
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -n 's/^version: "\(.*\)"$/\1/p' myelectricaldata/config.yaml)"
+          if [ -z "$VERSION" ]; then
+            echo "Version introuvable dans config.yaml" >&2
+            exit 1
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "La release $VERSION existe déjà."
+            exit 0
+          fi
+          gh release create "$VERSION" \
+            --target "$(git rev-parse HEAD)" \
+            --title "MyElectricalData $VERSION" \
+            --notes "Add-on MyElectricalData basé sur l'image client $VERSION.
 
-sed -i "s/^ARG BUILD_UPSTREAM=\".*\"$/ARG BUILD_UPSTREAM=\"$latest\"/" "$ADDON/Dockerfile"
-sed -i "s/^version: \".*\"$/version: \"$latest\"/" "$ADDON/config.yaml"
-
-{
-    head -n 2 "$ADDON/CHANGELOG.md"
-    printf '## %s\n\n- Mise à jour vers l'\''image client %s.\n\n' "$latest" "$latest"
-    tail -n +3 "$ADDON/CHANGELOG.md"
-} > "$ADDON/CHANGELOG.md.new"
-mv "$ADDON/CHANGELOG.md.new" "$ADDON/CHANGELOG.md"
-
-echo "Mis à jour vers $latest"
-if [ -n "${GITHUB_OUTPUT:-}" ]; then
-    echo "updated=true" >> "$GITHUB_OUTPUT"
-    echo "version=$latest" >> "$GITHUB_OUTPUT"
-fi
+          Code source de cette version côté MyElectricalData : https://github.com/MyElectricalData/myelectricaldata_new/tree/$VERSION"
