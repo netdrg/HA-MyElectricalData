@@ -1,6 +1,6 @@
 # Add-on Home Assistant : image client unique MyElectricalData (nginx + API) + un script de démarrage.
 # Pour changer de version : modifier BUILD_UPSTREAM ici et "version" dans config.yaml.
-ARG BUILD_UPSTREAM="2.60.1"
+ARG BUILD_UPSTREAM="2.60.3"
 FROM ghcr.io/myelectricaldata/myelectricaldata_new/client:${BUILD_UPSTREAM}
 
 COPY run.sh /ha-run.sh
