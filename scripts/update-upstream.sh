@@ -40,6 +40,13 @@ sed -i "s/^version: \".*\"$/version: \"$latest\"/" "$ADDON/config.yaml"
 } > "$ADDON/CHANGELOG.md.new"
 mv "$ADDON/CHANGELOG.md.new" "$ADDON/CHANGELOG.md"
 
+# Repère de version dans les README : <!-- VERSION -->x.y.z<!-- /VERSION -->
+for f in README.md "$ADDON/README.md"; do
+    if [ -f "$f" ]; then
+        sed -i "s#<!-- VERSION -->[^<]*<!-- /VERSION -->#<!-- VERSION -->$latest<!-- /VERSION -->#g" "$f"
+    fi
+done
+
 echo "Mis à jour vers $latest"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
     echo "updated=true" >> "$GITHUB_OUTPUT"
