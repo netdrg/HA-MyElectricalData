@@ -11,5 +11,11 @@ configuration:
   ALLOWED_HOSTS:
     name: Hôtes autorisés (optionnel)
     description: Noms d'hôte acceptés dans l'en-tête Host, séparés par des virgules. Vide = tous.
+  RECUPERER_ANCIENNE_BASE:
+    name: Récupérer l'ancienne base (une seule fois)
+    description: Au prochain démarrage, copie l'ancienne base trouvée dans le dossier d'un autre add-on vers cet add-on (la base actuelle est sauvegardée), affiche les dossiers dans le journal, puis repasse sur off.
+  ANCIENNE_BASE_DOSSIER:
+    name: Dossier de l'ancien add-on (optionnel)
+    description: Nom du dossier, par exemple a1b2c3d4_enedisgateway2mqtt. Nécessaire seulement si plusieurs anciennes bases sont trouvées.
 network:
   80/tcp: Interface web de MyElectricalData

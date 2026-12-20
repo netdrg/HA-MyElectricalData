@@ -19,6 +19,20 @@ construit à partir de l'image `ghcr.io/myelectricaldata/myelectricaldata_new/cl
   (`addon_configs/<dépôt>_myelectricaldata`, visible avec Samba ou File editor). Elle est incluse dans les sauvegardes de l'add-on.
 - La clé secrète des sessions est générée au premier démarrage et gardée dans `/data`.
 
+## Récupérer l'ancienne base de données
+
+Les options d'un add-on n'ont pas de bouton : l'option **« Récupérer l'ancienne base (une seule fois) »** en tient lieu.
+
+1. Activez l'option, enregistrez, puis redémarrez l'add-on.
+2. Au démarrage, le script cherche `myelectricaldata*.db` dans les dossiers des autres add-ons (accès en lecture seule),
+   sauvegarde la base actuelle (`myelectricaldata.db.bak-<date>` dans le même dossier), puis copie l'ancienne à sa place.
+3. Le journal de l'add-on affiche les dossiers concernés, par exemple `addon_configs/xxxxxxxx_enedisgateway2mqtt` (ancien add-on) et
+   `addon_configs/xxxxxxxx_myelectricaldata` (celui-ci), avec le contenu du dossier. Ils sont visibles avec Samba ou File editor.
+4. L'option se remet sur « off » toute seule. Si ce n'est pas le cas, remettez-la vous-même.
+
+Si plusieurs anciennes bases sont trouvées, le journal les liste : indiquez alors le nom du dossier voulu dans
+`ANCIENNE_BASE_DOSSIER` et recommencez. L'ancienne base n'est jamais modifiée ni supprimée.
+
 ## Options
 
 | Option | Rôle |
@@ -27,6 +41,8 @@ construit à partir de l'image `ghcr.io/myelectricaldata/myelectricaldata_new/cl
 | `MED_CLIENT_SECRET` | Secret client MyElectricalData |
 | `TZ` | Fuseau horaire (défaut `Europe/Paris`) |
 | `ALLOWED_HOSTS` | Hôtes acceptés dans l'en-tête Host, séparés par des virgules (vide : tous) |
+| `RECUPERER_ANCIENNE_BASE` | Interrupteur à usage unique : récupère l'ancienne base au prochain démarrage |
+| `ANCIENNE_BASE_DOSSIER` | Dossier de l'ancien add-on, seulement si plusieurs bases sont trouvées |
 
 ## Mise à jour de la version amont
 

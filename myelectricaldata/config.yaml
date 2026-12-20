@@ -11,7 +11,11 @@ startup: application
 boot: auto
 backup: cold
 map:
-  - app_config:rw
+  - type: app_config
+    read_only: false
+  - type: all_app_configs
+    read_only: true
+hassio_api: true
 ports:
   80/tcp: 8100
 ports_description:
@@ -21,8 +25,11 @@ options:
   MED_CLIENT_ID: ""
   MED_CLIENT_SECRET: ""
   TZ: Europe/Paris
+  RECUPERER_ANCIENNE_BASE: false
 schema:
   MED_CLIENT_ID: str?
   MED_CLIENT_SECRET: password?
   TZ: str?
   ALLOWED_HOSTS: str?
+  RECUPERER_ANCIENNE_BASE: bool
+  ANCIENNE_BASE_DOSSIER: str?

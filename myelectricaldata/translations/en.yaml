@@ -11,5 +11,11 @@ configuration:
   ALLOWED_HOSTS:
     name: Allowed hosts (optional)
     description: Host header values accepted, comma separated. Empty means all hosts.
+  RECUPERER_ANCIENNE_BASE:
+    name: Recover the old database (one time)
+    description: At the next start, copies the old database found in another add-on's folder into this add-on (the current one is backed up), shows the folders in the log, then switches back to off.
+  ANCIENNE_BASE_DOSSIER:
+    name: Old add-on folder (optional)
+    description: Folder name, for example a1b2c3d4_enedisgateway2mqtt. Only needed when several old databases are found.
 network:
   80/tcp: MyElectricalData web interface
