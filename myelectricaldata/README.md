@@ -19,8 +19,8 @@ Ce dépôt suit les nouvelles versions de MyElectricalData : une version, un com
    [![Ouvrir mon Home Assistant et ajouter ce dépôt.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnetdrg%2FHA-MyElectricalData)
 2. Installez l'add-on **MyElectricalData**.
 3. Renseignez `MED_CLIENT_ID` et `MED_CLIENT_SECRET` dans l'onglet Configuration, puis cliquez sur **Enregistrer**.
-4. Démarrez l'add-on. Le premier démarrage construit l'image, ce qui peut prendre quelques minutes.
-5. Vérifiez le journal, puis ouvrez l'interface avec **Ouvrir l'interface web** (port 8100).
+4. Démarrez l'add-on. Le premier démarrage construit l'image et compile l'interface, ce qui peut prendre plusieurs minutes.
+5. Vérifiez le journal, puis cliquez sur **Ouvrir l'interface web** et activez **Afficher dans la barre latérale** : l'interface s'affiche dans la fenêtre de Home Assistant.
 
 ## Configuration
 
@@ -40,13 +40,14 @@ Configurez les exports dans l'interface. Les formulaires sont préremplis pour l
 (`core-mosquitto`, port `1883`) et pour `http://homeassistant:8123`. Pour l'export Home Assistant, utilisez l'URL de votre
 Home Assistant et un jeton d'accès longue durée créé dans votre profil utilisateur.
 
-## ⚠ Accès à l'interface et sécurité
+## Accès à l'interface et sécurité
 
-**L'interface n'a pas de connexion** : toute personne qui peut l'ouvrir peut lire le jeton Home Assistant et le mot de passe MQTT
-enregistrés, et utiliser l'API. Le port `8100` est ouvert par défaut sur votre réseau local, parce que cet add-on n'utilise pas
-l'accès par la barre latérale de Home Assistant. À faire :
-- ne l'utilisez que sur un réseau de confiance et ne le redirigez jamais vers Internet ;
-- si vous n'en avez plus besoin une fois les exports configurés, retirez le numéro de port dans la configuration réseau de l'add-on.
+L'interface s'ouvre dans Home Assistant (ingress) : c'est Home Assistant qui contrôle l'accès, et l'entrée de la barre latérale n'est visible que des
+administrateurs. Activez **Afficher dans la barre latérale** sur la page de l'add-on pour l'avoir dans le menu.
+
+⚠ **L'interface n'a pas de connexion propre.** Le port `8100` (accès direct, hors Home Assistant) est donc **désactivé par défaut**. Si vous le publiez
+dans la configuration réseau de l'add-on, toute personne de votre réseau peut lire le jeton Home Assistant et le mot de passe MQTT enregistrés : ne le faites
+que sur un réseau de confiance et ne le redirigez jamais vers Internet.
 
 ## Données et sauvegardes
 
@@ -68,7 +69,7 @@ l'accès par la barre latérale de Home Assistant. À faire :
 
 - **Vous avez un `cache.db` de l'ancien client V1 :** copiez-le dans le dossier de config de l'add-on (par exemple dans un sous-dossier `old`),
   activez `RECUPERER_ANCIENNE_BASE`, enregistrez et redémarrez. L'historique est importé en tâche de fond après la première synchronisation,
-  le bilan s'affiche dans le journal, puis l'option repasse sur `off`. Le fichier n'est jamais modifié.
+  le bilan s'affiche dans le journal (lignes `[Import V1]`, avec un message `OK` quand l'historique est bien importé), puis l'option repasse sur `off`. Le fichier n'est jamais modifié.
 - **Vous avez une base V2 d'un autre add-on :** elle est copiée à la place de l'actuelle, qui est sauvegardée.
 
 Détails dans `DOCS.md`.

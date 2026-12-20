@@ -45,6 +45,7 @@ async def import_history(source):
     # Importer pendant une synchronisation peut mélanger des points de courbe de charge de pas différents :
     # on attend donc QUIET_POLLS minutes calmes après la première synchronisation.
     quiet = 0
+    last_state = None
     for _ in range(MAX_POLLS):
         if quiet >= QUIET_POLLS:
             break
@@ -56,39 +57,53 @@ async def import_history(source):
             recent = datetime.now(timezone.utc) - timedelta(hours=6)
             running = any(s == SyncStatusType.RUNNING and last and last > recent for s, last in rows)
             quiet = quiet + 1 if rows and not running else 0
+            if not rows:
+                state = "en attente de la première synchronisation V2"
+            elif running:
+                state = "synchronisation V2 en cours"
+            else:
+                state = f"synchronisation V2 terminée, période calme {quiet}/{QUIET_POLLS}"
         except DBAPIError:
             quiet = 0  # le client n'a pas encore créé son schéma
+            state = "démarrage du client V2 en cours"
+        if state != last_state:
+            print(f"[Import V1] {state}", flush=True)
+            last_state = state
     else:
-        print("Import V1 abandonné : aucune synchronisation terminée (vérifiez MED_CLIENT_ID et MED_CLIENT_SECRET).")
+        print("[Import V1] ABANDON : aucune synchronisation terminée (vérifiez MED_CLIENT_ID et MED_CLIENT_SECRET).")
         return False
 
+    print("[Import V1] lancement de l'import dans la base V2", flush=True)
     try:
         async with async_session_maker() as db:
             report = await run_import(to_source_url(source), db)
     except (V1SchemaError, TargetDatabaseError) as error:
-        print(f"Import V1 refusé : {error}")
+        print(f"[Import V1] REFUSÉ : {error}")
         return False
     print_report(report)
-    return not report.unknown_pdls
+    if report.unknown_pdls:
+        print("[Import V1] INCOMPLET : certains PDL de la V1 sont absents de la V2 (voir ci-dessus).")
+        return False
+    print("[Import V1] OK : l'historique de la base V1 a bien été importé dans la base V2.")
+    return True
 
 
 def main():
     source = sys.argv[1]
-    print(f"Import V1 : en attente de la fin de la première synchronisation V2 (source : {source}).")
+    print(f"[Import V1] base V1 prise en compte : {source}", flush=True)
     try:
         with tempfile.TemporaryDirectory() as folder:
             copy = recovered_copy(source, folder)
             complete = asyncio.run(import_history(copy))
     except Exception as error:  # noqa: BLE001
         # Le message d'une exception peut contenir l'URL de la source
-        print(f"Import V1 en échec ({type(error).__name__}).")
+        print(f"[Import V1] ÉCHEC ({type(error).__name__}).")
         complete = False
 
     if complete:
-        print("Import V1 terminé.")
         subprocess.run([sys.executable, "/ha-reset-option.py"], check=False)
     else:
-        print("Import V1 incomplet : l'option reste activée, il sera retenté au prochain démarrage de l'add-on.")
+        print("[Import V1] l'option reste activée : l'import sera retenté au prochain démarrage de l'add-on.")
 
 
 if __name__ == "__main__":

@@ -18,4 +18,4 @@ configuration:
     name: Dossier de l'ancien add-on (optionnel)
     description: Nom du dossier, par exemple a1b2c3d4_enedisgateway2mqtt. Nécessaire seulement si plusieurs anciennes bases sont trouvées.
 network:
-  80/tcp: Interface web de MyElectricalData
+  8100/tcp: Accès direct sans Home Assistant (désactivé par défaut, sans connexion)

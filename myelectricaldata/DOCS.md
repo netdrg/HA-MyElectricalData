@@ -8,14 +8,16 @@ construit à partir de l'image `ghcr.io/myelectricaldata/myelectricaldata_new/cl
 1. Créez un compte sur <https://www.v2.myelectricaldata.fr>, donnez le consentement Enedis, puis
    récupérez le client ID et le client secret (Paramètres > API).
 2. Renseignez `MED_CLIENT_ID` et `MED_CLIENT_SECRET` dans les options de l'add-on, puis démarrez-le.
-3. Ouvrez l'interface sur `http://<adresse de Home Assistant>:8100` (bouton « Ouvrir l'interface web »).
-   Le premier démarrage construit l'image, ce qui peut prendre quelques minutes.
-4. L'interface n'a pas de connexion : ajoutez votre PDL, puis configurez l'export MQTT ou
-   Home Assistant (le broker `core-mosquitto` et l'URL `http://homeassistant:8123` sont préremplis).
+   Le premier démarrage compile l'interface, ce qui peut prendre plusieurs minutes.
+3. Sur la page de l'add-on, cliquez sur **Ouvrir l'interface web**, et activez **Afficher dans la barre latérale** pour avoir
+   MyElectricalData dans le menu de Home Assistant. L'interface s'ouvre dans la fenêtre de Home Assistant.
+4. L'interface n'a pas de connexion propre : c'est Home Assistant qui contrôle l'accès, et l'entrée de la barre latérale n'est visible
+   que des administrateurs. Ajoutez votre PDL, puis configurez l'export MQTT ou Home Assistant
+   (le broker `core-mosquitto` et l'URL `http://homeassistant:8123` sont préremplis).
 
-> **Sécurité** : comme il n'y a pas de connexion, toute personne qui peut ouvrir le port `8100` peut lire le jeton Home Assistant et le mot de passe MQTT
-> enregistrés. N'utilisez cet accès que sur un réseau de confiance, ne le redirigez pas vers Internet, et retirez le numéro de port dans la
-> configuration réseau de l'add-on si vous n'en avez plus besoin.
+> **Accès direct (optionnel)** : le port `8100` est **désactivé par défaut**. Si vous le publiez dans la configuration réseau de l'add-on,
+> l'interface est alors accessible **sans aucune connexion** à toute personne de votre réseau, qui peut lire le jeton Home Assistant et le mot de passe MQTT
+> enregistrés. Ne l'activez que sur un réseau de confiance, et ne le redirigez jamais vers Internet.
 
 ## Données
 
@@ -34,8 +36,9 @@ est **importé** dans la base V2 par l'importeur de MyElectricalData.
    (`addon_configs/<dépôt>_myelectricaldata/old/cache.db`, avec Samba ou File editor). Les identifiants `MED_CLIENT_ID` et
    `MED_CLIENT_SECRET` doivent être renseignés et les PDL consentis sur le portail V2 : l'import ne traite que les PDL connus de la V2.
 2. Activez l'option, enregistrez, puis redémarrez l'add-on.
-3. Le journal affiche les dossiers concernés. L'import démarre en tâche de fond après la fin de la première synchronisation
-   (environ 5 minutes sans activité), et le bilan s'affiche dans le journal.
+3. Le journal affiche les dossiers concernés, puis des lignes `[Import V1]` qui suivent l'avancement : base V1 prise en compte, attente de la
+   première synchronisation V2, période calme 1/5 à 5/5, lancement de l'import, puis le bilan chiffré et `OK : l'historique de la base V1 a bien été importé dans la base V2`.
+   L'import démarre en tâche de fond après la fin de la première synchronisation (environ 5 minutes sans activité).
 4. Quand l'import est complet, l'option repasse sur « off ». Si des PDL manquaient (« PDL ignorés »), elle reste activée et l'import est retenté au
    prochain démarrage. Le `cache.db` n'est jamais modifié, aucune donnée V2 existante n'est écrasée, et l'import peut être relancé sans risque.
 

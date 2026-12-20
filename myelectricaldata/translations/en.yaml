@@ -18,4 +18,4 @@ configuration:
     name: Old add-on folder (optional)
     description: Folder name, for example a1b2c3d4_enedisgateway2mqtt. Only needed when several old databases are found.
 network:
-  80/tcp: MyElectricalData web interface
+  8100/tcp: Direct access without Home Assistant (disabled by default, no login)

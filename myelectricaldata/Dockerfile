@@ -1,7 +1,27 @@
-# Add-on Home Assistant : image client unique MyElectricalData (nginx + API) + un script de démarrage.
-# Pour changer de version : modifier BUILD_UPSTREAM ici et "version" dans config.yaml.
+# Add-on Home Assistant : client MyElectricalData (nginx + API) avec interface dans la barre latérale (ingress).
+# Le front est recompilé avec un petit correctif (patches/ingress.patch) pour fonctionner sous un chemin variable.
+# Pour changer de version : modifier BUILD_UPSTREAM ici et "version" dans config.yaml (fait automatiquement par le workflow).
 ARG BUILD_UPSTREAM="2.60.3"
+
+FROM node:20-alpine AS web
+ARG BUILD_UPSTREAM
+RUN apk add --no-cache curl patch
+WORKDIR /src
+COPY patches/ /tmp/patches/
+RUN curl -fsSL "https://codeload.github.com/MyElectricalData/myelectricaldata_new/tar.gz/refs/tags/${BUILD_UPSTREAM}" -o /tmp/web.tar.gz && \
+    tar -xzf /tmp/web.tar.gz --strip-components=1 "myelectricaldata_new-${BUILD_UPSTREAM}/apps" && \
+    patch -p1 --fuzz=0 < /tmp/patches/ingress.patch
+WORKDIR /src/apps/web
+RUN npm ci --no-audit --no-fund && npm run build -- --base=./
+
 FROM ghcr.io/myelectricaldata/myelectricaldata_new/client:${BUILD_UPSTREAM}
+
+# L'API est jointe par un chemin relatif (./api), résolu à partir de la balise <base> ajoutée par nginx
+ENV VITE_API_BASE_URL=./api
+
+RUN rm -rf /usr/share/nginx/html
+COPY --from=web /src/apps/web/dist/ /usr/share/nginx/html/
+COPY ha-nginx.conf /etc/nginx/conf.d/ha-ingress.conf
 
 COPY run.sh /ha-run.sh
 COPY migrate-old-db.sh /ha-migrate-old-db.sh
