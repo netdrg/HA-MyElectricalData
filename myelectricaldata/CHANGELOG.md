@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.62.1
+
+- Mise à jour vers l'image client 2.62.1.
+
 ## 2.60.3.2
 
 - Interface dans la barre latérale de Home Assistant (ingress) : la fenêtre reste dans Home Assistant. Le front est recompilé avec un petit correctif (`patches/ingress.patch`).
