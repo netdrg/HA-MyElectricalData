@@ -32,18 +32,25 @@ fi
 
 # Le correctif ingress du front doit encore s'appliquer à la nouvelle version, sinon le build de l'add-on échouerait
 if [ "${SKIP_PATCH_CHECK:-0}" != "1" ]; then
-    patch_file="$PWD/$ADDON/patches/ingress.patch"
+    patch_dir="$PWD/$ADDON/patches"
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
     curl -fsSL "https://codeload.github.com/MyElectricalData/myelectricaldata_new/tar.gz/refs/tags/$latest" -o "$tmp/src.tgz"
     tar -xzf "$tmp/src.tgz" -C "$tmp" --strip-components=1 "myelectricaldata_new-$latest/apps"
-    if ! (cd "$tmp" && patch -p1 --fuzz=0 --dry-run < "$patch_file" > "$tmp/patch.log" 2>&1); then
+    if ! (cd "$tmp" && patch -p1 --fuzz=0 < "$patch_dir/ingress.patch" > "$tmp/patch.log" 2>&1); then
         cat "$tmp/patch.log" >&2
         echo "ERREUR : le correctif $ADDON/patches/ingress.patch ne s'applique plus à la version $latest." >&2
-        echo "Rien n'a été modifié : adaptez le correctif à cette version, puis relancez le workflow." >&2
+        echo "Rien n'a été modifié : adaptez le correctif (api/info.ts et main.tsx) à cette version, puis relancez le workflow." >&2
         exit 1
     fi
+    sh "$patch_dir/relative-paths.sh" "$tmp"
     echo "Le correctif ingress s'applique à la version $latest."
+    # Information seulement : chemins absolus que la réécriture automatique n'a pas couverts
+    remaining="$(grep -rnE '(href|src)="/[A-Za-z0-9_]' "$tmp/apps/web/src" --include=*.tsx --exclude-dir=__tests__ | grep -v '\.test\.tsx' || true)"
+    if [ -n "$remaining" ]; then
+        echo "ATTENTION : chemins absolus restants dans le front (non bloquant) :"
+        echo "$remaining" | head -10
+    fi
 fi
 
 sed -i "s/^ARG BUILD_UPSTREAM=\".*\"$/ARG BUILD_UPSTREAM=\"$latest\"/" "$ADDON/Dockerfile"
