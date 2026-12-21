@@ -2,7 +2,7 @@
 # Le front est recompilé pour fonctionner sous un chemin variable : un petit correctif (patches/ingress.patch)
 # et une réécriture automatique des chemins absolus en chemins relatifs (patches/relative-paths.sh).
 # Pour changer de version : modifier BUILD_UPSTREAM ici et "version" dans config.yaml (fait automatiquement par le workflow).
-ARG BUILD_UPSTREAM="2.62.1"
+ARG BUILD_UPSTREAM="2.63.2"
 
 FROM node:20-alpine AS web
 ARG BUILD_UPSTREAM
