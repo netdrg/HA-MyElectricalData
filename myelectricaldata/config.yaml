@@ -1,5 +1,5 @@
 name: MyElectricalData
-version: "2.63.2"
+version: "2.63.4"
 slug: myelectricaldata
 description: Client MyElectricalData V2 (données Linky Enedis) avec export vers Home Assistant
 url: https://github.com/netdrg/HA-MyElectricalData
