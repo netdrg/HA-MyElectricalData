@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.64.0
+
+- Mise à jour vers l'image client 2.64.0.
+
 ## 2.63.4
 
 - Mise à jour vers l'image client 2.63.4.
