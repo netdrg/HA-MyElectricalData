@@ -3,7 +3,7 @@
 ![Version](https://img.shields.io/badge/dynamic/yaml?label=Version&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fnetdrg%2FHA-MyElectricalData%2Fmain%2Fmyelectricaldata%2Fconfig.yaml)
 ![Arch](https://img.shields.io/badge/dynamic/yaml?color=success&label=Arch&query=%24.arch&url=https%3A%2F%2Fraw.githubusercontent.com%2Fnetdrg%2FHA-MyElectricalData%2Fmain%2Fmyelectricaldata%2Fconfig.yaml)
 
-Version de l'image client MyElectricalData : **<!-- VERSION -->2.64.0<!-- /VERSION -->**
+Version de l'image client MyElectricalData : **<!-- VERSION -->2.64.1<!-- /VERSION -->**
 
 ## À propos
 

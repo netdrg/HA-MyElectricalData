@@ -3,7 +3,7 @@
 Dépôt d'add-ons Home Assistant. Add-on : **MyElectricalData** (dossier `myelectricaldata/`), client MyElectricalData V2
 construit sur l'image `ghcr.io/myelectricaldata/myelectricaldata_new/client`.
 
-Version de l'image client : **<!-- VERSION -->2.64.0<!-- /VERSION -->**
+Version de l'image client : **<!-- VERSION -->2.64.1<!-- /VERSION -->**
 
 ## Installation
 
