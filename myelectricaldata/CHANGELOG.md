@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.71.1
+
+- Mise à jour vers l'image client 2.71.1.
+
 ## 2.70.0
 
 - Mise à jour vers l'image client 2.70.0.
