@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.74.0 (2026-12-31)
+
+Mise à jour vers l'image client MyElectricalData 2.74.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.73.1...2.74.0)
+
+### Nouveautés
+
+* **web:** MED-302 / licence des données affichée avant l'envoi d'une contribution
+
+## 2.73.1 (2026-12-31)
+
+Mise à jour vers l'image client MyElectricalData 2.73.1. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.73.0...2.73.1)
+
+### Corrections
+
+* **client:** MED-325 / les longues plages de relevés s'écrivent par lots
+* **client:** MED-325 / retrait d'un partage et écriture des relevés ne se croisent plus, closes [#302](https://github.com/MyElectricalData/myelectricaldata_new/issues/302)
+* **client:** MED-325 / un PDL retiré pendant une lecture ne revient pas en base
+* **client:** MED-325 / une écriture ratée n'empêche plus les blocs suivants
+* **client:** persister les relevés lus par les routes de lecture ([#302](https://github.com/MyElectricalData/myelectricaldata_new/issues/302))
+
 ## 2.73.0 (2026-12-31)
 
 Mise à jour vers l'image client MyElectricalData 2.73.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.72.0...2.73.0)
