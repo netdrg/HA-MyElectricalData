@@ -30,11 +30,14 @@ if [ "${SKIP_IMAGE_CHECK:-0}" != "1" ] && ! docker buildx imagetools inspect "$I
     exit 0
 fi
 
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
 # Le correctif ingress du front doit encore s'appliquer à la nouvelle version, sinon le build de l'add-on échouerait
 if [ "${SKIP_PATCH_CHECK:-0}" != "1" ]; then
     patch_dir="$PWD/$ADDON/patches"
-    tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
+    tmp="$work/src"
+    mkdir -p "$tmp"
     curl -fsSL "https://codeload.github.com/MyElectricalData/myelectricaldata_new/tar.gz/refs/tags/$latest" -o "$tmp/src.tgz"
     tar -xzf "$tmp/src.tgz" -C "$tmp" --strip-components=1 "myelectricaldata_new-$latest/apps"
     if ! (cd "$tmp" && patch -p1 --fuzz=0 < "$patch_dir/ingress.patch" > "$tmp/patch.log" 2>&1); then
@@ -56,12 +59,18 @@ fi
 sed -i "s/^ARG BUILD_UPSTREAM=\".*\"$/ARG BUILD_UPSTREAM=\"$latest\"/" "$ADDON/Dockerfile"
 sed -i "s/^version: \".*\"$/version: \"$latest\"/" "$ADDON/config.yaml"
 
-{
-    head -n 2 "$ADDON/CHANGELOG.md"
-    printf '## %s\n\n- Mise à jour vers l'\''image client %s.\n\n' "$latest" "$latest"
-    tail -n +3 "$ADDON/CHANGELOG.md"
-} > "$ADDON/CHANGELOG.md.new"
-mv "$ADDON/CHANGELOG.md.new" "$ADDON/CHANGELOG.md"
+# CHANGELOG : notes de MyElectricalData pour toutes les versions sorties depuis la version actuelle, historique conservé
+upstream_log="$work/UPSTREAM_CHANGELOG.md"
+curl -fsSL "https://raw.githubusercontent.com/MyElectricalData/myelectricaldata_new/$latest/CHANGELOG.md" -o "$upstream_log" 2>/dev/null || : > "$upstream_log"
+entry="$(python3 scripts/upstream-changelog.py "$upstream_log" "$current" "$latest" "$ADDON/CHANGELOG.md")"
+if [ -n "$entry" ]; then
+    {
+        head -n 2 "$ADDON/CHANGELOG.md"
+        printf '%s\n\n' "$entry"
+        tail -n +3 "$ADDON/CHANGELOG.md"
+    } > "$ADDON/CHANGELOG.md.new"
+    mv "$ADDON/CHANGELOG.md.new" "$ADDON/CHANGELOG.md"
+fi
 
 # Description de repository.yaml : ajoutée si elle manque, sinon mise à jour avec la nouvelle version
 if [ -f repository.yaml ]; then
