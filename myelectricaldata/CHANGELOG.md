@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.77.0 (2027-01-02)
+
+Mise à jour vers l'image client MyElectricalData 2.77.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.76.0...2.77.0)
+
+### Nouveautés
+
+* **api:** MED-316 / prix absent signalé sur les lignes Charge'Heures (missing_prices)
+* **api:** MED-316 / règles de calcul des offres dans la réponse du catalogue (offer_rules), closes [#295](https://github.com/MyElectricalData/myelectricaldata_new/issues/295)
+* **api:** MED-338 / source remplie quand la synchronisation confirme un prix inchangé
+* **codex:** MED-316 / job [#1](https://github.com/MyElectricalData/myelectricaldata_new/issues/1) : Tu écris des tests AVANT le code (phase rouge). N'implémente RIEN dans a
+* **codex:** MED-338 / job [#1](https://github.com/MyElectricalData/myelectricaldata_new/issues/1) : Tu écris des tests AVANT le code (phase rouge), pour l'API. N'implémente
+* **codex:** MED-338 / job [#2](https://github.com/MyElectricalData/myelectricaldata_new/issues/2) : Tu écris des tests AVANT le code (phase rouge), pour l'écran d'administr
+* **codex:** MED-340 / job [#1](https://github.com/MyElectricalData/myelectricaldata_new/issues/1) : TÂCHE MED-340, phase TEST : écrire UNIQUEMENT des tests (aucun code de p
+* **codex:** MED-340 / job [#2](https://github.com/MyElectricalData/myelectricaldata_new/issues/2) : TÂCHE MED-340, phase TEST : écrire UNIQUEMENT des tests pytest (aucun co
+* **export:** MED-340 / calcul du coût en euros dans un module commun
+* **export:** MED-340 / coût en euros vers VictoriaMetrics, InfluxDB et MQTT
+* **web:** MED-338 / sources à remplir annoncées dans l aperçu, bouton actif sans changement de prix
+* **web:** MED-340 / case coût en euros, avertissements et rattrapage du coût seul
+
+### Corrections
+
+* **api:** MED-316 / adresse d'une fiche de prix encodée selon la RFC 3986
+* **api:** MED-316 / adresse encodée aussi pour les grilles synchronisées, port et ancienne source
+* **export:** MED-340 / calendrier demandé pour le coût seulement si une offre est choisie
+* **export:** MED-340 / corrections de la revue du coût en euros
+
 ## 2.76.0 (2027-01-01)
 
 Mise à jour vers l'image client MyElectricalData 2.76.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.75.0...2.76.0)
