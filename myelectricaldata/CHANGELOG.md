@@ -1,5 +1,71 @@
 # Changelog
 
+## 2.76.0 (2027-01-01)
+
+Mise à jour vers l'image client MyElectricalData 2.76.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.75.0...2.76.0)
+
+### Nouveautés
+
+* **api:** MED-322 / calendrier EJP lu chez EDF, une requête par saison, route /ejp/days
+* **api:** MED-322 / synchro du calendrier EJP dans le client, planifiée et à la lecture d'une page
+* **codex:** MED-322 / job [#1](https://github.com/MyElectricalData/myelectricaldata_new/issues/1) : Projet MyElectricalData (FastAPI dans apps/api, React/Vite/vitest dans a
+* **codex:** MED-336 / job [#1](https://github.com/MyElectricalData/myelectricaldata_new/issues/1) : Tu écris UNIQUEMENT DES TESTS (phase rouge d'un TDD) pour la tâche MED-3
+* MED-322 / règle EJP commune aux exports et au web, jour sans calendrier inconnu
+
+### Corrections
+
+* **api:** MED-322 / calendrier ejp synchronisé pour un pdl inactif exporté vers mqtt ou victoriametrics
+* **api:** MED-322 / exports d'un PDL en EJP en heures normales et de pointe, d'après le calendrier d'EDF
+* **api:** MED-322 / exports ejp avec un calendrier incomplet, sans perte ni doublon
+* **api:** MED-336 / création de compte par un administrateur et envoi réel du lien de mot de passe
+* **api:** MED-336 / un seul lien valable après deux envois simultanés, rôle supprimé nommé
+* **client:** MED-318 / heures creuses sans plage habituelle, même partage que les pages dans tous les exports
+* **web:** MED-322 / garde visible la ligne de puissance souscrite loin des pics
+* **web:** MED-322 / page euro au prix de pointe les vrais jours ejp
+* **web:** MED-322 / page kwh d'un pdl en ejp en heures normales et de pointe
+* **web:** MED-322 / pas de mention tempo pour une offre ejp, page kwh testée de bout en bout
+* **web:** MED-322 / simulateur ejp sur le calendrier d'edf
+* **web:** MED-335 / « Proposer un nouveau fournisseur » garde la saisie en cours
+* **web:** MED-335 / corrections de revue sur l'import et l'envoi des grilles
+* **web:** MED-335 / dates de grille affichées et envoyées en jours de Paris
+* **web:** MED-335 / import et export des offres en jours de Paris, closes [#301](https://github.com/MyElectricalData/myelectricaldata_new/issues/301)
+* **web:** MED-336 / annonce le vrai résultat de la création de compte et de l’envoi du lien
+* **web:** MED-337 / clôture liée à la grille la plus ancienne du fichier, sélection globale complète
+* **web:** MED-337 / grille historique gardée à l'import, groupe d'un type vide créé, suppressions annoncées à raison
+* **web:** MED-337 / la clôture d'une grille suit la nouvelle grille importée
+* **web:** MED-337 / un groupe laissé vide ne bloque plus la soumission
+
+## 2.75.0 (2027-01-01)
+
+Mise à jour vers l'image client MyElectricalData 2.75.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.74.0...2.75.0)
+
+### Nouveautés
+
+* **ha:** MED-328 / signale les jours manquants du panneau Énergie
+* **web:** MED-328 / affiche les jours manquants du panneau Énergie
+
+### Corrections
+
+* **api:** MED-331 / aucune adresse mail dans les journaux de la passerelle
+* **api:** MED-331 / contenu reçu et erreurs HTTP hors des journaux
+* **api:** MED-331 / saisies non reconnues hors des journaux (callback Enedis, lots, erreurs de mail)
+* **api:** MED-331 / valeur refusée par asyncpg masquée dans les journaux
+* **api:** MED-74 / ne ressert plus une liste d'offres d'époque inconnue
+* **client:** MED-330 / arrête la synchro d'un PDL partagé retiré en cours de route
+* **client:** MED-330 / efface du constat des jours un PDL partagé retiré
+* **client:** MED-330 / garde l'heure de reprise du quota quand le partage est retiré
+* **client:** MED-330 / n'écrit plus contrat, adresse et puissance max d'un partage retiré
+* **export:** MED-330 / arrête les lots restants d'un partage retiré pendant l'envoi
+* **export:** MED-330 / n'envoie plus à VictoriaMetrics un PDL partagé retiré pendant l'export
+* **ha:** MED-328 / jours refusés par Home Assistant et pertes d'un import Complet
+* **ha:** MED-328 / une vérification impossible ne cache plus l'alerte précédente
+* **web:** MED-328 / relit le constat des jours manquants après un enregistrement
+
+### Performances
+
+* **api:** MED-74 / publie au retour de Valkey une écriture du catalogue manquée
+* **api:** MED-74 / sert la liste des offres en gzip depuis un cache partagé
+
 ## 2.74.0 (2026-12-31)
 
 Mise à jour vers l'image client MyElectricalData 2.74.0. [Détail des changements](https://github.com/MyElectricalData/myelectricaldata_new/compare/2.73.1...2.74.0)
